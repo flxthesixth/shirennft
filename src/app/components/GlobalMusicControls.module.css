@@ -2,12 +2,11 @@
 .wrap button{min-height:44px;padding:10px 12px;color:#fff;background:#151515;border:1px solid #777;border-radius:4px;cursor:pointer}
 .wrap button:hover{border-color:#fff}
 .wrap :is(button,input):focus-visible{outline:2px solid #00bf63;outline-offset:3px}
-.bar{display:flex}
-.wrap .toggle{min-width:104px;border-radius:4px 0 0 4px}
-.wrap .more{display:grid;place-items:center;width:44px;margin-left:-1px;padding:0;border-radius:0 4px 4px 0}
-.wrap .bar button:is(:hover,:focus-visible){position:relative;z-index:1}
+.wrap .icon{display:grid;place-items:center;width:44px;padding:0}
 .panel{width:min(260px,calc(100vw - 32px));padding:14px;background:#151515;border:1px solid #777;border-radius:6px;box-shadow:0 10px 35px #0009}
-.title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:12px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.head button{min-width:104px}
+.title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row{display:flex;align-items:center;gap:6px}
 .row button{min-width:44px}
 .row input{flex:1;min-width:0;margin-left:8px;accent-color:#00bf63}

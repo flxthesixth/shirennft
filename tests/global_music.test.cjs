@@ -60,6 +60,8 @@ test('volume starts at 50% and the slider keeps its value when the panel reopens
 test('one press turns blocked music on, the next turns it off', async () => {
   for (const event of ['pointerdown', 'keydown']) {
     const m = mount(); await m.settle()
+    assert.equal(m.find('Music'), undefined) // only the icon shows until it is pressed
+    await m.press('Music settings', event)
     assert.equal(m.text(), 'MUSIC OFF')
     await m.press('Music', event)
     assert.equal(m.audio.paused, false); assert.equal(m.isOn(), true); assert.equal(m.text(), 'MUSIC ON')
@@ -74,20 +76,20 @@ test('opening settings does not start music', async () => {
 })
 
 test('off survives page taps, track changes and a reload; on clears it', async () => {
-  const m = mount({ autoplayAllowed: true }); await m.settle()
+  const m = mount({ autoplayAllowed: true }); await m.settle(); await m.press('Music settings')
   assert.equal(m.isOn(), true)
   await m.press('Music'); await m.tapPage()
-  await m.press('Music settings'); await m.press('Next track')
+  await m.press('Next track')
   assert.equal(m.audio.paused, true)
-  const again = mount({ storage: m.storage, autoplayAllowed: true }); await again.settle(); await again.tapPage()
+  const again = mount({ storage: m.storage, autoplayAllowed: true }); await again.settle(); await again.tapPage(); await again.press('Music settings')
   assert.equal(again.audio.paused, true); assert.equal(again.text(), 'MUSIC OFF')
   await again.press('Music')
   assert.equal(again.isOn(), true)
   const third = mount({ storage: again.storage, autoplayAllowed: true }); await third.settle()
-  assert.equal(third.isOn(), true)
+  assert.equal(third.audio.paused, false)
 })
 
 test('first tap elsewhere still starts music when it was never turned off', async () => {
   const m = mount(); await m.settle(); await m.tapPage()
-  assert.equal(m.isOn(), true)
+  assert.equal(m.audio.paused, false)
 })

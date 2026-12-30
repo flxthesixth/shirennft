@@ -37,8 +37,7 @@ with sync_playwright() as pw:
                         && card.bottom - items[2].bottom <= 32
                         && items[0].top > card.top + card.height / 2;
                 }'''), (width, 'team metadata not compact and centered')
-            # Known: at 320px the music control covers the right half of Back, so click its left edge.
-            page.get_by_role('button', name='Back', exact=False).first.click(position={'x': 20, 'y': 24})
+            page.get_by_role('button', name='Back', exact=False).first.click(timeout=5000)
             page.locator('.shiren-hero').wait_for(timeout=15000)
             page.close()
     # Measured during the entrance animation: its transform makes fixed children count towards the page width.
