@@ -492,7 +492,7 @@ function Section1({ onSelect, discordUrl, skipIntroDelay = false, isInitialLoad 
           <aside
             ref={sidebarRef}
             className={`fixed h-auto w-[300px] md:w-[380px] max-w-[92vw] bg-transparent z-50 transition-transform duration-300 ease-out shadow-2xl ${
-              showWalletSidebar ? 'translate-x-0 opacity-100 pointer-events-auto' : 'translate-x-full opacity-0 pointer-events-none'
+              showWalletSidebar ? 'translate-x-0 opacity-100 pointer-events-auto' : 'translate-x-4 opacity-0 pointer-events-none'
             }`}
             role="dialog"
             aria-hidden={!showWalletSidebar}
