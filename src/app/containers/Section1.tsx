@@ -118,14 +118,14 @@ function Section1({ onSelect, discordUrl, skipIntroDelay = false, isInitialLoad 
                   fetchPriority="high"
                   decoding="async"
                 />
-                <figcaption><span>Featured artwork</span><span>SHIREN / 2,222</span></figcaption>
+                <figcaption><span>SHIREN / 2,222</span></figcaption>
               </figure>
             </div>
           </div>
         </div>
       </div>
       <section className="shiren-bottom" aria-label="About SHIREN">
-        <span>END OF 2026</span>
+        <span>EARLY OF 2027</span>
         <TypedTagline />
       </section>
     </div>

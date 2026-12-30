@@ -41,7 +41,7 @@ export default function Home() {
               />
             )}
 
-            {active === 'pass' && <Section2 onBack={() => select('home')} />}
+            {active === 'pass' && <Section2 />}
 
             {active === 'about' && <Section3 onBack={() => select('home')} />}
           </motion.div>

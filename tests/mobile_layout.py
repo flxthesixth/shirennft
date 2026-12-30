@@ -15,10 +15,9 @@ with sync_playwright() as pw:
         page.close()
         for name in ('Collection', 'Team'):
             page = browser.new_page(viewport={'width': width, 'height': 700}, is_mobile=True, has_touch=True)
-            page.goto(base, wait_until='load')
-            page.get_by_role('button', name='Toggle menu').click(timeout=15000)  # the menu is collapsed up to 1100px
             print('Checking', width, name, flush=True)
-            page.get_by_role('link', name=name, exact=True).click()
+            page.goto(base + '/#' + name.lower(), wait_until='load')
+            page.locator('.shiren-' + name.lower()).wait_for(timeout=15000)
             page.wait_for_timeout(600)
             assert page.evaluate('document.documentElement.scrollWidth') <= width + 1, (width, name, 'horizontal overflow')
             if name == 'Team':
@@ -37,8 +36,8 @@ with sync_playwright() as pw:
                         && card.bottom - items[2].bottom <= 32
                         && items[0].top > card.top + card.height / 2;
                 }'''), (width, 'team metadata not compact and centered')
-            page.get_by_role('button', name='Back', exact=False).first.click(timeout=5000)
-            page.locator('.shiren-hero').wait_for(timeout=15000)
+                page.get_by_role('button', name='Back', exact=False).first.click(timeout=5000)
+                page.locator('.shiren-hero').wait_for(timeout=15000)
             page.close()
     # Measured during the entrance animation: its transform makes fixed children count towards the page width.
     for width in (1024, 1360, 1920):

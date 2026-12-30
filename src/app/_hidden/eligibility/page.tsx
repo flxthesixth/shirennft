@@ -120,7 +120,7 @@ export default function EligibilityPage() {
             </div>
           </section>
         </div>
-        <footer className={styles.footer}><span>SHIREN / SOON ON RISE MAINNET</span><span>END OF 2026</span></footer>
+        <footer className={styles.footer}><span>SHIREN / SOON ON RISE MAINNET</span><span>EARLY OF 2027</span></footer>
       </div>
     </main>
   )

@@ -3,13 +3,7 @@
 import React from 'react'
 import Image from 'next/image'
 
-type Props = {
-  onBack?: () => void
-}
-
-export default function Section2({ onBack }: Props) {
-  
-
+export default function Section2() {
   return (
     <div className="shiren-clean shiren-collection relative z-20 bg-black overflow-visible md:overflow-hidden md:min-h-screen">
       <div className="banner relative">
@@ -38,11 +32,6 @@ export default function Section2({ onBack }: Props) {
             <Image src="/collection/samarth.webp" alt="Kucing" fill className="object-cover" />
           </div>
   </div>
-        <div className="shiren-back">
-          <button onClick={() => onBack?.()} className="shiren-back-button" type="button">
-            <span aria-hidden="true">←</span> Back
-          </button>
-        </div>
       </div>
     </div>
   )

@@ -13,9 +13,11 @@ html {
 
 body {
   overflow-x: hidden;
+  background: #101112; /* shows through the transparent nav */
   color: #141414;
   font-family: var(--font-display);
 }
+body:has(.shiren-clean) { background: #0a0a0a; }
 
 /* ============================================================
    SHIREN — Clean Luxury White theme
