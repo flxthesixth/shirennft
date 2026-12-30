@@ -4,6 +4,10 @@ import React, { createContext, useCallback, useEffect, useRef, useState } from '
 
 type Track = { title: string; src: string; artist?: string }
 
+const DEFAULT_VOLUME = 0.5
+// Remembers an explicit "off" so music stays off after a reload.
+const MUSIC_OFF_KEY = 'shiren-music-off'
+
 type AudioContextValue = {
   playing: boolean
   index: number
@@ -14,6 +18,7 @@ type AudioContextValue = {
   next: () => void
   prev: () => void
   seek: (t: number) => void
+  volume: number
   setVolume: (v: number) => void
   muted: boolean
   setMuted: (m: boolean) => void
@@ -35,7 +40,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [playing, setPlaying] = useState(false)
   const [index, setIndex] = useState(0)
   const [muted, setMuted] = useState(false)
-  const [volume, setVolumeState] = useState(0.9)
+  const [volume, setVolumeState] = useState(DEFAULT_VOLUME)
   const [autoplayBlocked, setAutoplayBlocked] = useState(false)
 
   const defaultPlaylist: Track[] = [
@@ -54,7 +59,6 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       const a = document.createElement('audio')
       a.preload = 'metadata'
       a.style.display = 'none'
-      a.autoplay = true
       a.muted = false
       // reflect initial muted state in provider
       setMuted(false)
@@ -63,6 +67,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     }
 
     const a = audioRef.current!
+    try { userPausedRef.current = localStorage.getItem(MUSIC_OFF_KEY) === '1' } catch { /* storage unavailable */ }
     // Ensure the src/volume/muted state are set before attempting to play.
     a.src = playlist[index].src
     a.volume = volume
@@ -80,9 +85,11 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
     // Audible autoplay may be blocked until the first user gesture.
     const attemptPlay = () => a.play().then(() => setAutoplayBlocked(false)).catch(() => setAutoplayBlocked(true))
-    attemptPlay()
-    const onGesture = () => {
+    if (!userPausedRef.current) attemptPlay()
+    const onGesture = (event: Event) => {
       if (userPausedRef.current || !a.paused) return
+      // The music controls handle their own clicks; starting here would make the toggle turn it straight off.
+      if (event.target instanceof Element && event.target.closest('[data-music-controls]')) return
       attemptPlay()
     }
     window.addEventListener('pointerdown', onGesture)
@@ -146,6 +153,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     if (!a) return
     // clear manual pause flag when programmatically starting playback
     userPausedRef.current = false
+    try { localStorage.removeItem(MUSIC_OFF_KEY) } catch { /* storage unavailable */ }
     try {
       await a.play()
       setAutoplayBlocked(false)
@@ -162,6 +170,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     setPlaying(false)
     // mark that user explicitly paused playback so idle/autoplay won't resume
     userPausedRef.current = true
+    try { localStorage.setItem(MUSIC_OFF_KEY, '1') } catch { /* storage unavailable */ }
   }, [])
 
   const toggle = useCallback(async () => {
@@ -190,6 +199,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     next,
     prev,
     seek,
+    volume,
     setVolume,
     muted,
     setMuted,
