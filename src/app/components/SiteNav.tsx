@@ -9,9 +9,7 @@ const links = [
   { label: 'Home', href: '/' },
   { label: 'Collection', href: '/#collection' },
   { label: 'Team', href: '/#team' },
-  { label: 'Eligibility', href: '/eligibility' },
-  { label: 'Wallet Tracker', href: '/wallet-tracker' },
-  { label: 'Trading Desk', href: '/trading' },
+  { label: 'Submit Wallet', href: '/submit-wallet' },
   { label: 'Community', href: 'https://discord.gg/mDsMXCUDXy' },
 ]
 

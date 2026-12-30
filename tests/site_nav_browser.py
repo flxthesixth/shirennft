@@ -1,7 +1,7 @@
 """Check shared navigation on every exported route at desktop and mobile widths."""
 from playwright.sync_api import sync_playwright
 
-ROUTES = ('/', '/eligibility', '/wallet-tracker', '/trading', '/ticket-pass')
+ROUTES = ('/', '/submit-wallet', '/ticket-pass')
 
 
 def run(base):
@@ -13,10 +13,10 @@ def run(base):
             nav = page.get_by_role('navigation', name='Main navigation')
             nav.wait_for()
             assert nav.get_by_role('link', name='Home').is_visible(), route
-            assert nav.get_by_role('link', name='Wallet Tracker').is_visible(), route
+            assert nav.get_by_role('link', name='Submit Wallet').is_visible(), route
             assert page.locator('nav').count() == 1, route
             assert nav.evaluate('(el) => el.getBoundingClientRect().width <= innerWidth'), route
-        page.goto(base + '/wallet-tracker')
+        page.goto(base + '/submit-wallet')
         page.get_by_role('navigation', name='Main navigation').get_by_role('link', name='Collection').click()
         page.locator('.shiren-collection').wait_for()
         assert page.url.endswith('/#collection')
@@ -29,8 +29,8 @@ def run(base):
             page.locator('.shiren-' + section).wait_for()
             nav = page.get_by_role('navigation', name='Main navigation')
             nav.get_by_role('button', name='Toggle menu').click()
-            nav.get_by_role('link', name='Trading Desk').click(timeout=3000)
-            page.wait_for_url('**/trading')
+            nav.get_by_role('link', name='Submit Wallet').click(timeout=3000)
+            page.wait_for_url('**/submit-wallet')
         for route in ROUTES:
             page.goto(base + route)
             nav = page.get_by_role('navigation', name='Main navigation')
@@ -39,7 +39,7 @@ def run(base):
             assert toggle.get_attribute('aria-expanded') == 'false', route
             toggle.click()
             assert toggle.get_attribute('aria-expanded') == 'true', route
-            assert nav.get_by_role('link', name='Trading Desk').is_visible(), route
+            assert nav.get_by_role('link', name='Submit Wallet').is_visible(), route
             assert nav.evaluate('(el) => el.getBoundingClientRect().width <= innerWidth'), route
         browser.close()
 

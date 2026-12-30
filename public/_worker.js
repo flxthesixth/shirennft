@@ -1,5 +1,20 @@
 const pilotWallets = new Set(['0xe819ac5280fe77512aa89d032f608449e4c1d925'])
 const addressPattern = /^0x[a-fA-F0-9]{40}$/
+// Generous because mobile carriers put many people behind one IP.
+const SUBMISSIONS_PER_HOUR = 20
+
+async function submitWallet(request, env, address) {
+  const hour = Math.floor(Date.now() / 3600000)
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${hour}:${request.headers.get('CF-Connecting-IP')}`))
+  const client = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('')
+  const [, limit] = await env.DB.batch([
+    env.DB.prepare('DELETE FROM submission_limits WHERE hour < ?').bind(hour),
+    env.DB.prepare('INSERT INTO submission_limits (client, hour, count) VALUES (?, ?, 1) ON CONFLICT (client) DO UPDATE SET count = count + 1 RETURNING count').bind(client, hour),
+  ])
+  if (limit.results[0].count > SUBMISSIONS_PER_HOUR) return 'limited'
+  const saved = await env.DB.prepare('INSERT INTO wallet_submissions (address) VALUES (?) ON CONFLICT (address) DO NOTHING').bind(address).run()
+  return saved.meta.changes ? 'added' : 'exists'
+}
 
 export default {
   async fetch(request, env) {
@@ -69,7 +84,7 @@ export default {
         return respond({ chain: 'Ethereum', address, assets, nftCount: nfts.items.length, nftMore: Boolean(nfts.next_page_params), tokenMore: tokens.length > 500, transactions, transactionMore: Boolean(txs.next_page_params), fetchedAt: new Date().toISOString() })
       } catch { return respond({ error: 'Explorer data unavailable' }, 502) }
     }
-    if (url.pathname !== '/api/eligibility') return env.ASSETS.fetch(request)
+    if (url.pathname !== '/api/eligibility' && url.pathname !== '/api/submit-wallet') return env.ASSETS.fetch(request)
     const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
     const respond = (body, status = 200) => new Response(JSON.stringify(body), { status, headers })
     if (request.method !== 'POST') return respond({ error: 'Method not allowed' }, 405)
@@ -78,9 +93,19 @@ export default {
     if (Number(request.headers.get('Content-Length')) > 1024) return respond({ error: 'Request too large' }, 413)
     let body
     try { body = await request.text(); if (body.length > 1024) return respond({ error: 'Request too large' }, 413) } catch { return respond({ error: 'Invalid request' }, 400) }
-    let address
-    try { address = JSON.parse(body)?.address } catch { return respond({ error: 'Invalid JSON' }, 400) }
+    let payload
+    try { payload = JSON.parse(body) } catch { return respond({ error: 'Invalid JSON' }, 400) }
+    const address = payload?.address
     if (typeof address !== 'string' || !addressPattern.test(address)) return respond({ error: 'Invalid wallet address' }, 400)
+    if (url.pathname === '/api/submit-wallet') {
+      if (!env.DB) return respond({ error: 'Submissions are not open yet.' }, 503)
+      // Hidden field that only bots fill in. Answer as normal, save nothing.
+      if (payload.website) return respond({ status: 'added' })
+      try {
+        const status = await submitWallet(request, env, address.toLowerCase())
+        return status === 'limited' ? respond({ error: 'Too many submissions. Try again in an hour.' }, 429) : respond({ status })
+      } catch { return respond({ error: 'Not saved. Please try again.' }, 500) }
+    }
     // ponytail: seed address only; move the allowlist to private KV/D1 when the full list arrives.
     return respond({ eligible: pilotWallets.has(address.toLowerCase()) })
   },

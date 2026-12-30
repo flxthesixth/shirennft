@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const ts = require('typescript')
 const vm = require('node:vm')
-const source = fs.readFileSync('src/app/trading/planner.ts', 'utf8')
+const source = fs.readFileSync('src/app/_hidden/trading/planner.ts', 'utf8')
 const loaded = { exports: {} }
 vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, { module: loaded, exports: loaded.exports, Math, Number, Error })
 const { plan, ceilingPath } = loaded.exports

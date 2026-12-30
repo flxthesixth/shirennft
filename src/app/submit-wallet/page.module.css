@@ -1,0 +1,16 @@
+:global(body):has(.page){background:#101112}
+.page{min-height:calc(100vh - 80px);padding:clamp(56px,9vw,128px) clamp(20px,4vw,64px) 120px;color:#f4f2ec;font:16px/1.5 var(--font-display)}
+.box{max-width:560px;min-height:290px;margin:0 auto}
+.box h1{margin:0 0 32px;font-size:clamp(32px,5vw,48px);font-weight:700;line-height:1.1;letter-spacing:-.045em}
+.box label{display:block;margin-bottom:10px;font-weight:600}
+.box input{width:100%;height:56px;padding:0 16px;border:1px solid #697168;border-radius:0;background:#171a18;color:#f4f2ec;font:inherit}
+.box input::placeholder{color:#8f988f}
+.box input[aria-invalid=true]{border-color:#ef9c8d}
+.note,.error{min-height:24px;margin:10px 0 24px;font-size:14px;line-height:24px;color:#aab2a9}
+.error{color:#ffb1a5}
+.address{margin:0;color:#c5c9c2;overflow-wrap:anywhere}
+.box button{width:100%;min-height:54px;border:1px solid #e6e9dc;border-radius:0;background:#e6e9dc;color:#151a15;font:inherit;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s}
+.box button:hover:not(:disabled){background:#aec89f;border-color:#aec89f}
+.box button:disabled{opacity:.7;cursor:wait}
+.box :is(input,button):focus-visible{outline:2px solid #aec89f;outline-offset:4px}
+.box .trap{position:absolute;left:-9999px;width:1px;height:1px}

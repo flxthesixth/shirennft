@@ -4,6 +4,23 @@ Live site: https://shiren-nft.pages.dev/
 
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Wallet submissions
+
+`/submit-wallet` saves addresses to a Cloudflare D1 database bound as `DB`. Until that binding exists the page answers "Submissions are not open yet."
+
+```bash
+npx wrangler d1 create shiren-wallets
+npx wrangler d1 execute shiren-wallets --remote --file migrations/0001_wallet_submissions.sql
+```
+
+Then in the Pages project open Settings > Bindings, add the D1 database with the name `DB`, and deploy again.
+
+Export the list:
+
+```bash
+npx wrangler d1 execute shiren-wallets --remote --json --command "SELECT address, submitted_at FROM wallet_submissions ORDER BY submitted_at"
+```
+
 ## Getting Started
 
 First, run the development server:

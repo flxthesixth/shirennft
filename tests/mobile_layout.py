@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/snap/bin/chromium', args=['--no-sandbox'])
     for width in (320, 390, 768):
         page = browser.new_page(viewport={'width': width, 'height': 700}, is_mobile=True, has_touch=True)
-        for path in ('/', '/eligibility', '/ticket-pass', '/trading'):
+        for path in ('/', '/submit-wallet', '/ticket-pass'):
             page.goto(base + path, wait_until='domcontentloaded')
             page.wait_for_timeout(300)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (width, path, 'horizontal overflow')
